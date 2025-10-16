@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raiku Knowledge Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #0b132b, #1c2541, #3a506b);
+      color: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      padding: 2rem;
+      max-width: 700px;
+      width: 100%;
+    }
+    button {
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card text-center">
+    <h1 class="text-3xl font-extrabold mb-2 text-teal-400">🚀 Raiku Knowledge Quiz</h1>
+    <p class="text-gray-300 mb-6">Test your understanding of Raiku and Solana development!</p>
+
+    <div id="quiz-container">
+      <div id="question" class="text-xl font-semibold mb-4"></div>
+      <div id="options" class="space-y-3"></div>
+      <button id="next-btn" class="mt-6 px-6 py-2 bg-teal-500 rounded-full text-white font-semibold hidden">Next</button>
+    </div>
+
+    <div id="result" class="hidden mt-6 text-lg font-semibold"></div>
+    <button id="restart-btn" class="hidden mt-4 px-6 py-2 bg-indigo-500 rounded-full text-white font-semibold">Play Again</button>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "1. What blockchain ecosystem is Raiku built on?",
+        options: ["Ethereum", "Solana", "Polygon", "Avalanche"],
+        answer: "Solana"
+      },
+      {
+        question: "2. What main problem does Raiku aim to solve?",
+        options: [
+          "Wallet security",
+          "Transaction reliability and block inclusion",
+          "Token minting",
+          "DeFi lending"
+        ],
+        answer: "Transaction reliability and block inclusion"
+      },
+      {
+        question: "3. Which language is primarily used for Solana programs?",
+        options: ["Python", "Rust", "C++", "Go"],
+        answer: "Rust"
+      },
+      {
+        question: "4. What does 'guaranteed block inclusion' mean?",
+        options: [
+          "Transactions are confirmed instantly",
+          "Transactions can reserve blockspace for predictable execution",
+          "Validators skip transactions with low fees",
+          "Blocks are merged for faster throughput"
+        ],
+        answer: "Transactions can reserve blockspace for predictable execution"
+      },
+      {
+        question: "5. Raiku operates on which blockchain layer?",
+        options: ["Application layer", "Consensus layer", "Infrastructure / coordination layer", "Data storage layer"],
+        answer: "Infrastructure / coordination layer"
+      },
+      {
+        question: "6. Why is Raiku valuable to institutions?",
+        options: [
+          "It offers anonymous transactions",
+          "It improves reliability and reduces transaction failure",
+          "It creates NFTs automatically",
+          "It increases staking rewards"
+        ],
+        answer: "It improves reliability and reduces transaction failure"
+      },
+      {
+        question: "7. Which investor has backed Raiku?",
+        options: ["Pantera Capital", "Coinbase Ventures", "a16z", "Binance Labs"],
+        answer: "Pantera Capital"
+      },
+      {
+        question: "8. If you want to contribute to Raiku, what’s the best first step?",
+        options: [
+          "Fork the repo and make a pull request",
+          "DM the founder",
+          "Create a new blockchain",
+          "Write a Medium article"
+        ],
+        answer: "Fork the repo and make a pull request"
+      },
+      {
+        question: "9. What is Raiku’s main innovation for developers?",
+        options: [
+          "Faster wallet syncing",
+          "Predictable execution and blockspace scheduling",
+          "Tokenized block rewards",
+          "On-chain chat features"
+        ],
+        answer: "Predictable execution and blockspace scheduling"
+      },
+      {
+        question: "10. What does Raiku help improve on Solana?",
+        options: [
+          "Network reliability and transaction coordination",
+          "NFT artwork quality",
+          "Validator voting rewards",
+          "Smart contract storage"
+        ],
+        answer: "Network reliability and transaction coordination"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const resultEl = document.getElementById("result");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function loadQuestion() {
+      const current = quizData[currentQuestion];
+      questionEl.textContent = current.question;
+      optionsEl.innerHTML = "";
+      current.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "block w-full bg-gray-700 hover:bg-teal-500 rounded-lg px-4 py-2 text-left";
+        btn.textContent = option;
+        btn.onclick = () => selectOption(option);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectOption(selected) {
+      const correct = quizData[currentQuestion].answer;
+      const buttons = optionsEl.querySelectorAll("button");
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === correct) {
+          btn.classList.add("bg-teal-600");
+        } else if (btn.textContent === selected) {
+          btn.classList.add("bg-red-500");
+        }
+      });
+      if (selected === correct) score++;
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+        nextBtn.classList.add("hidden");
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quizContainer.classList.add("hidden");
+      resultEl.classList.remove("hidden");
+      restartBtn.classList.remove("hidden");
+      resultEl.innerHTML = `🎉 You scored <span class="text-teal-400">${score}</span> out of <span class="text-teal-400">${quizData.length}</span>!`;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      quizContainer.classList.remove("hidden");
+      resultEl.classList.add("hidden");
+      restartBtn.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      loadQuestion();
+    }
+
+    const quizContainer = document.getElementById("quiz-container");
+    nextBtn.onclick = nextQuestion;
+    restartBtn.onclick = restartQuiz;
+
+    loadQuestion();
+  </script>
+</body>
+</html>
